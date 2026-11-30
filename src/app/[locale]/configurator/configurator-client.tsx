@@ -1045,6 +1045,7 @@ const generatePrintTextureWithLogo = useCallback(
       }
 
       try {
+        console.log("urt34:", mapTextureUrl);
         const textureWithLogo = await generateMapTextureWithLogo(mapTextureUrl);
         setMapImageWithLogo(textureWithLogo);
         // Don't set selectedTexture directly to the transparent overlay — the compose
