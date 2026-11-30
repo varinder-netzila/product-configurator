@@ -920,7 +920,6 @@ const generatePrintTextureWithLogo = useCallback(
     },
     [setPrintLogo]
   );
-
   const handleRemovePrintLogo = useCallback(() => {
     setPrintLogo("");
   }, [setPrintLogo]);

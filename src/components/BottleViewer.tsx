@@ -194,7 +194,7 @@ mat.map = texture;
             ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const data = imageData.data;
-
+            console.log('whdata:', data);
             // Apply gamma correction with fixed value of 0.55
             
             // Near-white pixels (typically the map's background) become
