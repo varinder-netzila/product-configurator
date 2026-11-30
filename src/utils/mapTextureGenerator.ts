@@ -326,13 +326,20 @@ const effectiveSpacing = hasLogo
 
 		const data = imageData.data;
 
+		// Remove the map's light/white background HERE (where the map is created), so the
+		// viewer no longer has to post-process the texture (that step also damaged logos).
+		// The old hard rule (all channels > 240) missed off-white / light-grey backgrounds.
+		// Soft ramp on the darkest channel: >= WHITE_FULL is fully transparent, <= WHITE_START is
+		// fully opaque, in between fades smoothly (clean anti-aliased line edges).
+		// Tune: raise WHITE_FULL if a grey veil remains, lower it if thin lines get eaten.
+		const WHITE_FULL = 190;
+		const WHITE_START = 130;
 		for (let i = 0; i < data.length; i += 4) {
-			const r = data[i];
-			const g = data[i + 1];
-			const b = data[i + 2];
-
-			if (r > 240 && g > 240 && b > 240) {
+			const minC = Math.min(data[i], data[i + 1], data[i + 2]);
+			if (minC >= WHITE_FULL) {
 				data[i + 3] = 0;
+			} else if (minC > WHITE_START) {
+				data[i + 3] = Math.round(data[i + 3] * ((WHITE_FULL - minC) / (WHITE_FULL - WHITE_START)));
 			}
 		}
 
@@ -555,14 +562,9 @@ ctx.strokeRect(rectX, rectY, rectW, rectH);
 
 	}
 
-	// Optional: map logo on the transparent layer.
-	// The logo keeps its ORIGINAL pixels, including white ones. Every logo pixel is tagged
-	// with alpha = 254 so the viewer's white-removal / gamma pass (BottleViewer ->
-	// applyTextureToMaterial) skips it. The map's own white background is still removed above.
+	// Optional: map logo on the transparent layer
 	if (mapLogoUrl) {
 		try {
-			const LOGO_TAG_ALPHA = 254;       // keep in sync with BottleViewer.applyTextureToMaterial
-			const LOGO_TAG_MIN_SRC_ALPHA = 200; // logo pixels at least this opaque are tagged
 			const logoImg = await loadImage(mapLogoUrl);
 			const maxW = Math.min(outputCanvas.width * 1, 200);
 			const maxH = Math.min(outputCanvas.height * 0.3, 200);
@@ -577,54 +579,15 @@ ctx.strokeRect(rectX, rectY, rectW, rectH);
 			}
 			const x = Math.round(mapLogoOptions.position.x * (outputCanvas.width - logoW));
 			const y = Math.round(mapLogoOptions.position.y * (outputCanvas.height - logoH));
-
-			// 1) Render the logo (rotated if vertical) into its own small layer.
-			const vertical = mapLogoOptions.direction === 'vertical';
-			const rw = Math.max(1, Math.round(vertical ? logoH : logoW));
-			const rh = Math.max(1, Math.round(vertical ? logoW : logoH));
-			const rx = Math.round(x + logoW / 2 - rw / 2);
-			const ry = Math.round(y + logoH / 2 - rh / 2);
-
-			const layer = document.createElement('canvas');
-			layer.width = rw;
-			layer.height = rh;
-			const lctx = layer.getContext('2d')!;
-			lctx.imageSmoothingEnabled = true;
-			lctx.imageSmoothingQuality = 'high';
-			if (vertical) {
-				lctx.translate(rw / 2, rh / 2);
-				lctx.rotate(Math.PI / 2);
-				lctx.drawImage(logoImg, -logoW / 2, -logoH / 2, logoW, logoH);
+			if (mapLogoOptions.direction === 'vertical') {
+				ctx.save();
+				ctx.translate(x + logoW / 2, y + logoH / 2);
+				ctx.rotate(Math.PI / 2);
+				ctx.drawImage(logoImg, -logoW / 2, -logoH / 2, logoW, logoH);
+				ctx.restore();
 			} else {
-				lctx.drawImage(logoImg, 0, 0, logoW, logoH);
+				ctx.drawImage(logoImg, x, y, logoW, logoH);
 			}
-			const L = lctx.getImageData(0, 0, rw, rh).data;
-
-			// 2) Merge it into the output: tagged pixels keep their original colour.
-			const M = ctx.getImageData(rx, ry, rw, rh);
-			const m = M.data;
-			for (let i = 0; i < L.length; i += 4) {
-				const la = L[i + 3];
-				if (la === 0) continue;
-				if (la >= LOGO_TAG_MIN_SRC_ALPHA) {
-					m[i] = L[i];
-					m[i + 1] = L[i + 1];
-					m[i + 2] = L[i + 2];
-					m[i + 3] = LOGO_TAG_ALPHA;
-				} else {
-					// very soft edge: ordinary source-over blend (treated like map pixels)
-					const a = la / 255;
-					const ma = m[i + 3] / 255;
-					const outA = a + ma * (1 - a);
-					if (outA > 0) {
-						m[i] = (L[i] * a + m[i] * ma * (1 - a)) / outA;
-						m[i + 1] = (L[i + 1] * a + m[i + 1] * ma * (1 - a)) / outA;
-						m[i + 2] = (L[i + 2] * a + m[i + 2] * ma * (1 - a)) / outA;
-						m[i + 3] = Math.round(outA * 255);
-					}
-				}
-			}
-			ctx.putImageData(M, rx, ry);
 		} catch {
 			// Ignore logo drawing errors
 		}

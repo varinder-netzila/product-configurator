@@ -184,7 +184,10 @@ mat.map = texture;
 
       // Apply texture adjustments with fixed gamma
       const image = texture.image;
-      if (image && image instanceof HTMLImageElement) {
+      // Map textures (isMap) are already finished by mapTextureGenerator (white background
+      // removed there), so they are used as-is. Re-processing them here crushed any logo/photo
+      // composited into the texture. Other textures keep the original processing.
+      if (!isMap && image && image instanceof HTMLImageElement) {
         try {
           const canvas = document.createElement("canvas");
           canvas.width = image.naturalWidth || image.width;
@@ -202,18 +205,10 @@ mat.map = texture;
             // through in the print area instead of a flat white block.
           
     
-const gamma = isMap ? 0.1 : 0.55;             
-const whiteThreshold = isMap ? 10 : 400;
+const gamma = 0.55;             
+const whiteThreshold = 400;
 
             for (let i = 0; i < data.length; i += 4) {
-              // Logo pixels are tagged with alpha 254 by mapTextureGenerator.
-              // Keep their ORIGINAL colour (incl. white) and make them fully opaque;
-              // skip the gamma crush and white removal that is meant for the map only.
-              if (isMap && data[i + 3] === 254) {
-                data[i + 3] = 255;
-                continue;
-              }
-
               data[i] = Math.pow(data[i] / 255, 1 / gamma) * 255; // R
               data[i + 1] = Math.pow(data[i + 1] / 255, 1 / gamma) * 255; // G
               data[i + 2] = Math.pow(data[i + 2] / 255, 1 / gamma) * 255; // B
@@ -225,11 +220,6 @@ const whiteThreshold = isMap ? 10 : 400;
 
               if (isLight) {
                 data[i + 3] = 0; // punch alpha so wood shows through
-              } else if (isMap && data[i + 3] > 0) {
-                // Surviving pixels are ink (logo / map lines / text). Push them
-                // toward full opacity so they don't blend brown with the wood.
-                // Tune: raise 2.2 / 40 for bolder ink, lower for thinner edges.
-                data[i + 3] = Math.min(255, data[i + 3] * 2.2 + 40);
               }
             }
 
@@ -250,6 +240,7 @@ const whiteThreshold = isMap ? 10 : 400;
         // The tagged logo keeps its original colours, so read the map texture as sRGB.
         // (Map lines/text are crushed to near-black above, so they are unaffected.)
         texture.colorSpace = THREE.SRGBColorSpace;
+        texture.needsUpdate = true;
       }
       mat.transparent = true; // required for the punched-alpha background to blend
       if (isMap) {
