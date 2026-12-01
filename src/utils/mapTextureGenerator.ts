@@ -397,9 +397,10 @@ const effectiveSpacing = hasLogo
 // Wood color overlay based on effectiveSpacing
 if (effectiveSpacing.top > 0) {
     const topFillHeight = baseCanvasHeight * effectiveSpacing.top;
-
+    ctx.save();
     ctx.fillStyle = 'rgba(139, 90, 43, 0.5)';
     ctx.fillRect(0, 0, baseCanvasWidth, topFillHeight);
+    ctx.restore();
 }
 	// Draw pin marker if pinLocation is set
 	const pinLocation = params.pinLocation;
