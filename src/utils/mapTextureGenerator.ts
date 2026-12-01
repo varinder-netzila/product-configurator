@@ -395,6 +395,12 @@ const effectiveSpacing = hasLogo
 
 	const { topSpacingPx, contentHeightPx, mapX, mapY, mapW, mapH } = drawProcessedMap();
 // Wood color overlay based on effectiveSpacing
+console.log('Map overlay debug:', {
+    hasLogo,
+    mapLogoUrl,
+    effectiveSpacing,
+    baseCanvasHeight
+});
 if (effectiveSpacing.top > 0) {
     const topFillHeight = baseCanvasHeight * effectiveSpacing.top;
     ctx.save();
@@ -507,7 +513,7 @@ const rectW = baseCanvasWidth - 600;
 const rectH = scrimBottom - scrimTop - 250;
 
 // Background
-ctx.fillStyle = 'rgba(139, 90, 43, 0.2)';
+ctx.fillStyle = 'rgba(139, 90, 43, 0.5)';
 ctx.fillRect(rectX, rectY, rectW, rectH);
 
 // Border
