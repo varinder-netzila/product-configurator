@@ -398,7 +398,7 @@ const effectiveSpacing = hasLogo
 if (effectiveSpacing.top > 0) {
     const topFillHeight = baseCanvasHeight * effectiveSpacing.top;
 
-    ctx.fillStyle = 'rgba(172, 119, 92, 0.5)';
+    ctx.fillStyle = 'rgba(139, 90, 43, 0.5)';
     ctx.fillRect(0, 0, baseCanvasWidth, topFillHeight);
 }
 	// Draw pin marker if pinLocation is set
@@ -506,7 +506,7 @@ const rectW = baseCanvasWidth - 600;
 const rectH = scrimBottom - scrimTop - 250;
 
 // Background
-ctx.fillStyle = 'rgba(172, 119, 92, 0.5)';
+ctx.fillStyle = 'rgba(139, 90, 43, 0.2)';
 ctx.fillRect(rectX, rectY, rectW, rectH);
 
 // Border
