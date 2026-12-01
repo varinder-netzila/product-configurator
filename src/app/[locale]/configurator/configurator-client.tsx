@@ -234,6 +234,12 @@ useEffect(() => {
   const [showLayerPanel, setShowLayerPanel] = useState(false);
   const { t } = useTranslation();
   const wl = useWhiteLabel();
+  // Boards: the print area is a separate transparent mesh on top of the wood, so the map must
+  // stay transparent. No opaque "board colour" base and no white band behind the logo.
+  // Override per product with "transparentPrintBase": true/false in bottleSettings.json.
+  const transparentPrintBase: boolean =
+    (bottleSettings as any)?.transparentPrintBase ??
+    /board|plank/i.test(String((selectedBottleType as any)?.name ?? ""));
   // Inline-style override for reseller accent colour. Returns undefined for
   // IZY mode so the default Tailwind (gray-900) styling stays intact.
   const accentBg = wl.reseller?.accentColor ? { backgroundColor: wl.reseller.accentColor } : undefined;
@@ -785,13 +791,15 @@ const generateMapTextureWithLogo = useCallback(
           // A rotated logo's visual height is its width
           const bandHeight = (isVertical ? logoWidth : logoHeight) + padding * 2;
           const bandCenterY = logoY + logoHeight / 2;
-          drawFullWidthBand(
-            ctx,
-            0,
-            bandCenterY - bandHeight / 2,
-            canvas.width,
-            bandHeight
-          );
+          if (!transparentPrintBase) {
+            drawFullWidthBand(
+              ctx,
+              0,
+              bandCenterY - bandHeight / 2,
+              canvas.width,
+              bandHeight
+            );
+          }
 
           if (isVertical) {
             ctx.save();
@@ -814,7 +822,7 @@ const generateMapTextureWithLogo = useCallback(
       return baseTextureUrl;
     }
   },
-  [mapLogo, mapDirection, mapLogoScale, currentLocation, aspectRatio]
+  [mapLogo, mapDirection, mapLogoScale, currentLocation, aspectRatio, transparentPrintBase]
 );
 
 // Compose all-over print texture with logo overlay (centered on board front)
@@ -1239,6 +1247,11 @@ const generatePrintTextureWithLogo = useCallback(
       const height = Math.max(2, Math.round(1024 / aspectRatio));
       const imageUrl = allOverPrintTexture && !mapImage ? allOverPrintTexture : null;
       const mapUrl = mapImageWithLogo || mapImage || null;
+      if (transparentPrintBase && !imageUrl) {
+        // Use the transparent map layer as-is (null when there is no map): the wood shows through.
+        setSelectedTexture(mapUrl as any);
+        return;
+      }
       if (!imageUrl && !mapUrl) {
         const url = await composeBaseTexture({ width, height, bottleColorHex: baseColor, imageTextureUrl: null, mapLayerDataUrl: null, output: 'png' });
         setSelectedTexture(url);
@@ -1248,7 +1261,7 @@ const generatePrintTextureWithLogo = useCallback(
       setSelectedTexture(url);
     }, 150);
     return () => clearTimeout(timer);
-  }, [allOverPrintTexture, mapImage, mapImageWithLogo, meshColors.Body?.hex, aspectRatio, setSelectedTexture]);
+  }, [allOverPrintTexture, mapImage, mapImageWithLogo, meshColors.Body?.hex, aspectRatio, setSelectedTexture, transparentPrintBase]);
 
   // Compose multi-layer textures
   useEffect(() => {
