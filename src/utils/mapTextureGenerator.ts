@@ -120,6 +120,7 @@ const hasLogo = !!mapLogoUrl;
 const effectiveSpacing = hasLogo
 	? { top: LOGO_BAND_RATIO, bottom: 0 }
 	: { top: 0, bottom: 0 };
+
 	const accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 	if (!accessToken) {
 		throw new Error('Mapbox access token not found');
@@ -323,7 +324,7 @@ const effectiveSpacing = hasLogo
 			mapDimensions.mapW,
 			mapDimensions.mapH
 		);
-
+           
 		const data = imageData.data;
 
 		// Remove the map's light/white background HERE (where the map is created), so the
@@ -393,7 +394,13 @@ const effectiveSpacing = hasLogo
 	};
 
 	const { topSpacingPx, contentHeightPx, mapX, mapY, mapW, mapH } = drawProcessedMap();
+// Wood color overlay based on effectiveSpacing
+if (effectiveSpacing.top > 0) {
+    const topFillHeight = baseCanvasHeight * effectiveSpacing.top;
 
+    ctx.fillStyle = 'rgba(172, 119, 92, 0.5)';
+    ctx.fillRect(0, 0, baseCanvasWidth, topFillHeight);
+}
 	// Draw pin marker if pinLocation is set
 	const pinLocation = params.pinLocation;
 	if (pinLocation && ctx) {
@@ -499,7 +506,7 @@ const rectW = baseCanvasWidth - 600;
 const rectH = scrimBottom - scrimTop - 250;
 
 // Background
-ctx.fillStyle = 'rgba(139, 90, 43, 0.5)';
+ctx.fillStyle = 'rgba(172, 119, 92, 0.5)';
 ctx.fillRect(rectX, rectY, rectW, rectH);
 
 // Border
