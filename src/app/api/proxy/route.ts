@@ -85,8 +85,6 @@ export async function GET(req: NextRequest) {
     );
   }
 
-
-
   console.error('🔥 TOKEN TYPE:', typeof token);
   console.error(
     '🔥 TOKEN PARTS:',
