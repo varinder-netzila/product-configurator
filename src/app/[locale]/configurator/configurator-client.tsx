@@ -795,8 +795,8 @@ const generateMapTextureWithLogo = useCallback(
             // Overlay across the FULL texture width over the top logo area (top 20%).
             // Drawn before the logo, so the logo itself stays fully opaque on top.
             const LOGO_AREA_RATIO = 0.2;
-            const LOGO_COVER_ALPHA = 0.7;
-            const LOGO_COVER_RGB = "130, 78, 52, 0.65"; // wood tone; match mapTextureGenerator.ts
+            const LOGO_COVER_ALPHA = 0.65;
+            const LOGO_COVER_RGB = "130, 78, 52"; // wood tone; match mapTextureGenerator.ts
             ctx.save();
             ctx.fillStyle = `rgba(${LOGO_COVER_RGB}, ${LOGO_COVER_ALPHA})`;
             ctx.fillRect(0, 0, canvas.width, canvas.height * LOGO_AREA_RATIO);
