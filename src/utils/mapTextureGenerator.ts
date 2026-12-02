@@ -510,7 +510,7 @@ const rectW = baseCanvasWidth - 600;
 const rectH = scrimBottom - scrimTop - 250;
 
 // Background
-ctx.fillStyle = 'rgba(150, 95, 67, 0.5)';
+ctx.fillStyle = 'rgba(105, 62, 42, 0.65)';
 ctx.fillRect(rectX, rectY, rectW, rectH);
 
 // Border
