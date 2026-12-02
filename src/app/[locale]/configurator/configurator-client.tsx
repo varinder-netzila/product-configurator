@@ -791,7 +791,17 @@ const generateMapTextureWithLogo = useCallback(
           // A rotated logo's visual height is its width
           const bandHeight = (isVertical ? logoWidth : logoHeight) + padding * 2;
           const bandCenterY = logoY + logoHeight / 2;
-          if (!transparentPrintBase) {
+          if (transparentPrintBase) {
+            // Overlay across the FULL texture width over the top logo area (top 20%).
+            // Drawn before the logo, so the logo itself stays fully opaque on top.
+            const LOGO_AREA_RATIO = 0.2;
+            const LOGO_COVER_ALPHA = 0.7;
+            const LOGO_COVER_RGB = "139, 90, 43"; // wood tone; match mapTextureGenerator.ts
+            ctx.save();
+            ctx.fillStyle = `rgba(${LOGO_COVER_RGB}, ${LOGO_COVER_ALPHA})`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height * LOGO_AREA_RATIO);
+            ctx.restore();
+          } else {
             drawFullWidthBand(
               ctx,
               0,
