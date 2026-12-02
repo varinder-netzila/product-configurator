@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
   const isAuthCheck =
     searchParams.get('check') === '1';
   const returnUrl = encodeURIComponent(
-    '/apps/sso-pro?locale=${locale}'
+    `/apps/sso-pro?locale=${locale}`
   );   
   // Verify Shopify App Proxy signature
   if (!verifyProxySignature(searchParams)) {
