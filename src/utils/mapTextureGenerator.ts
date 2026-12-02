@@ -394,19 +394,16 @@ const effectiveSpacing = hasLogo
 	};
 
 	const { topSpacingPx, contentHeightPx, mapX, mapY, mapW, mapH } = drawProcessedMap();
-// Wood color overlay based on effectiveSpacing
-console.log('Map overlay debug:', {
-    hasLogo,
-    mapLogoUrl,
-    effectiveSpacing,
-    baseCanvasHeight
-});
-if (effectiveSpacing.top > 0) {
-    const topFillHeight = baseCanvasHeight * effectiveSpacing.top;
-    ctx.save();
-    ctx.fillStyle = 'rgba(139, 90, 43, 0.5)';
-    ctx.fillRect(0, 0, baseCanvasWidth, topFillHeight);
-    ctx.restore();
+// When a logo is uploaded, the top LOGO_BAND_RATIO (20%) of the texture is covered with a
+// wood-coloured overlay at LOGO_COVER_ALPHA, so the logo stays readable over the map.
+// It is drawn before the logo/text, so the logo itself stays fully opaque on top.
+const LOGO_COVER_ALPHA = 0.7;
+const LOGO_COVER_RGB = '139, 90, 43'; // wood tone; change to match your board
+if (hasLogo) {
+	ctx.save();
+	ctx.fillStyle = `rgba(${LOGO_COVER_RGB}, ${LOGO_COVER_ALPHA})`;
+	ctx.fillRect(0, 0, baseCanvasWidth, baseCanvasHeight * effectiveSpacing.top);
+	ctx.restore();
 }
 	// Draw pin marker if pinLocation is set
 	const pinLocation = params.pinLocation;
